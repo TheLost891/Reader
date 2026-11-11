@@ -12,7 +12,7 @@ namespace Reader.Models
 	{
 		private FB2File? _file;
 
-		private async Task InitAsync()
+		public async Task InitAsync()
 		{
 			var readerSettings = new XmlReaderSettings
 			{
