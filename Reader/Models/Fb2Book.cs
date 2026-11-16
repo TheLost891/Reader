@@ -33,27 +33,25 @@ namespace Reader.Models
 			}
 		}
 
-		public override string Title
+		public override string? Title
 		{
-			get => _file?.TitleInfo.BookTitle.ToString() ?? "";
+			get => _file?.TitleInfo.BookTitle.ToString();
 		}
 
-		public override string Authors
+		public override string? Authors
 		{
-			get => _file?.TitleInfo.BookAuthors.ToString() ?? "";
+			get => _file?.TitleInfo.BookAuthors.ToString();
 		}
 
-		public override string Cover
+		public override byte[]? GetCoverInBytes()
 		{
-			get
-			{
-				return "";
-			}
+			var cover = _file?.Images.FirstOrDefault(i => i.Key.Contains("cover"));
+			return cover?.Value.BinaryData;
 		}
 
-		public override string Annotation
+		public override string? Annotation
 		{
-			get => _file?.TitleInfo.Annotation.ToString() ?? "";
+			get => _file?.TitleInfo.Annotation.ToString();
 		}
 
 		public override string GetChapters()

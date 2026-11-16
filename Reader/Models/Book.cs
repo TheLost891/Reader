@@ -6,31 +6,68 @@ using System.Threading.Tasks;
 
 namespace Reader.Models
 {
-	abstract class Book(string path)
+	abstract public class Book(string path)
 	{
 		protected string _path = path;
 		protected bool _isFinished = false;
-		protected DateTime _added;
+		protected int? _rating;
+		protected DateTime _added = DateTime.Now;
 		protected DateTime? _lastOpened;
 
-		abstract public string Title
+		abstract public string? Title
 		{
 			get;
 		}
 
-		abstract public string Authors
+		abstract public string? Authors
 		{
 			get;
 		}
 
-		abstract public string Cover
+		public abstract byte[]? GetCoverInBytes();
+
+		abstract public string? Annotation
 		{
 			get;
 		}
 
-		abstract public string Annotation
+		public DateTime? LastOpened
 		{
-			get;
+			get => _lastOpened;
+			set => _lastOpened = value;
+		}
+
+		public DateTime Added
+		{
+			get => _added;
+		}
+
+		public int? Rating
+		{
+			get => _rating;
+			set
+			{
+				if (value is not null)
+				{
+					if (value > 10 || value < 0)
+					{
+						throw new Exception("Incorrect value for rating: enter number from 0 to 10");
+					}
+				}
+
+				_rating = value;
+			}
+		}
+
+		public bool IsFinished
+		{
+			get => _isFinished;
+			set => _isFinished = value;
+		}
+
+		public string Path
+		{
+			get => _path;
 		}
 
 		abstract public string GetChapters();
