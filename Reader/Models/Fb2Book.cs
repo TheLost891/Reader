@@ -1,57 +1,100 @@
-﻿using FB2Library;
+﻿using Fb2.Document;
+using Fb2.Document.Models;
 using System;
 using System.Collections.Generic;
+using System.IO.Compression;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Xml;
 
+
 namespace Reader.Models
 {
 	class Fb2Book(string path) : Book(path)
 	{
-		private FB2File? _file;
+		private Fb2Document _file = new();
 
-		public async Task InitAsync()
+		async public override Task InitAsync()
 		{
-			var readerSettings = new XmlReaderSettings
-			{
-				DtdProcessing = DtdProcessing.Ignore
-			};
-			var loadSettings = new XmlLoadSettings(readerSettings);
-
 			try
 			{
-				using (Stream stream = new FileStream(_path, FileMode.Open, FileAccess.Read))
+				using (FileStream stream = new FileStream(_path, new FileStreamOptions { Mode = FileMode.Open, Options = FileOptions.Asynchronous }))
 				{
-					_file = await new FB2Reader().ReadAsync(stream, loadSettings);
+					await _file.LoadAsync(stream);
 				}
 			}
-			catch (Exception ex)
+			catch (Fb2.Document.Exceptions.Fb2DocumentLoadingException)
 			{
-				Console.WriteLine(string.Format("Error loading file : {0}", ex.Message));
+				using (ZipArchive archive = ZipFile.OpenRead(_path))
+				{
+					foreach (ZipArchiveEntry entry in archive.Entries)
+					{						
+						if (entry.Name.EndsWith(".fb2", StringComparison.OrdinalIgnoreCase))
+						{
+							await _file.LoadAsync(entry.Open());
+							return;
+						}
+					}
+				}
+				throw new Exception("No fb2 file in archive");
 			}
 		}
 
 		public override string? Title
 		{
-			get => _file?.TitleInfo.BookTitle.ToString();
+			get => _file.Title?.GetFirstDescendant<BookTitle>()?.Content;
 		}
 
-		public override string? Authors
+		public override IEnumerable<string> Authors
 		{
-			get => _file?.TitleInfo.BookAuthors.ToString();
+			get
+			{
+				var authors = _file.Title?.GetDescendants<Author>()
+					.Select(a => $"{a.GetFirstChild<FirstName>()} {a.GetFirstChild<LastName>()}".Trim())
+					.Where(name => !string.IsNullOrEmpty(name));
+
+				return authors is not null ? authors : [];
+			}
 		}
 
 		public override byte[]? GetCoverInBytes()
 		{
-			var cover = _file?.Images.FirstOrDefault(i => i.Key.Contains("cover"));
-			return cover?.Value.BinaryData;
+			var cover = _file.Title?.GetFirstDescendant<Coverpage>();
+			if (cover is not null)
+			{
+				var coverImg = cover.GetFirstChild<Fb2.Document.Models.Image>();
+				string? href = coverImg?.Attributes?.FirstOrDefault(attr => attr.Key.EndsWith("href"))?.Value;
+
+				if (!string.IsNullOrEmpty(href))
+				{
+					string binaryId = href.TrimStart('#');
+					BinaryImage? binaryNode = _file.BinaryImages.FirstOrDefault(b => b.Attributes.Any(attr => attr.Key == "id" && attr.Value == binaryId));
+
+					if (binaryNode is not null)
+					{
+						string base64 = binaryNode.Content.Replace("\n", "").Replace("\r", "").Replace(" ", "");
+
+						byte[] imgBytes = Convert.FromBase64String(base64);
+						return imgBytes;
+					}
+				}
+			}
+
+			return null;
 		}
 
 		public override string? Annotation
 		{
-			get => _file?.TitleInfo.Annotation.ToString();
+			get
+			{
+				Annotation? annotationNode = _file.Title?.GetFirstChild<Annotation>();
+				if (annotationNode is not null)
+				{
+					var paragraphs = annotationNode.GetDescendants<Paragraph>();
+				}
+				return null;
+			}
 		}
 
 		public override string GetChapters()
