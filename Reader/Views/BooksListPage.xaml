@@ -1,11 +1,25 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="Reader.MainPage">
-   
+             xmlns:vm="clr-namespace:Reader.ViewModels"
+             xmlns:cvt="clr-namespace:Reader.Converters"
+             xmlns:local="clr-namespace:Reader"
+             x:Class="Reader.Views.BooksListPage"
+             x:DataType="vm:LibraryViewModel"
+             Title="All Books"
+             BindingContext="{x:Static local:App.MainViewModel}">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <cvt:ByteArrayToImageSourceConverter x:Key="ByteArrayToImageSourceConverter" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
     <Grid Padding="10">
         <CollectionView x:Name="BooksCollectionView"
-                        SelectionMode="Single">
+                        SelectedItem="{Binding SelectedBook, Mode=OneWayToSource}"
+                        SelectionMode="Single"
+                        ItemsSource="{Binding Books}">
 
             <!-- Элементы располагаются в столбик по умолчанию -->
             <CollectionView.ItemsLayout>
@@ -17,7 +31,8 @@
                 <DataTemplate>
                     <Grid Padding="8"
                           ColumnDefinitions="Auto,*"
-                          ColumnSpacing="12">
+                          ColumnSpacing="12"
+                          x:DataType="vm:BookViewModel">
 
                         <!-- Картинка слева -->
                         <Border Grid.Column="0"
@@ -28,7 +43,8 @@
                             <Border.StrokeShape>
                                 <RoundRectangle CornerRadius="6"/>
                             </Border.StrokeShape>
-                            <Image Source="{Binding CoverImage}"
+                            <Image Source="{Binding Cover, Converter={StaticResource ByteArrayToImageSourceConverter}, Mode=OneWay}"
+                                   x:DataType="vm:BookViewModel"
                                    Aspect="AspectFill"/>
                         </Border>
 
@@ -36,11 +52,11 @@
                         <VerticalStackLayout Grid.Column="1"
                                              Spacing="4"
                                              VerticalOptions="Center">
-                            <Label Text="{Binding Title}"
+                            <Label Text="{Binding Title}"                                   
                                    FontSize="16"
                                    FontAttributes="Bold"
                                    LineBreakMode="TailTruncation"/>
-                            <Label Text="{Binding FileType}"
+                            <Label Text="{Binding Path}"
                                    FontSize="12"
                                    TextColor="Gray"/>
                         </VerticalStackLayout>
