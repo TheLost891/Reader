@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Reader.ViewModels"
+             xmlns:cvt="clr-namespace:Reader.Converters"
+             x:Class="Reader.Views.BookDetailPage"
+             x:DataType="vm:BookViewModel"
+             Title="{Binding Title}">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <cvt:ByteArrayToImageSourceConverter x:Key="ByteArrayToImageSourceConverter" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+    
+    <Grid RowDefinitions="Auto" ColumnDefinitions="Auto,*" Margin="10">
+        <Image Source="{Binding Cover, Converter={StaticResource ByteArrayToImageSourceConverter}, Mode=OneWay}" 
+               Grid.Column="0" />
+        
+        <VerticalStackLayout Grid.Column="1">
+            <Label Text="{Binding Title}" />
+            <Label Text="{Binding Authors}" />
+            <Label Text="{Binding Annotation}" />
+            
+            <HorizontalStackLayout>
+                <Label Text="{Binding Rating}" />
+                <CheckBox IsChecked="{Binding IsFinished}" />
+            </HorizontalStackLayout>
+            
+            <HorizontalStackLayout>
+                <Label Text="{Binding LastOpened}" />
+                <Label Text="{Binding Added}" />
+            </HorizontalStackLayout>
+
+            <Label Text="{Binding Path}" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>
