@@ -2,7 +2,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
+using System.Text.Unicode;
 using System.Threading.Tasks;
 
 namespace Reader.Models
@@ -19,7 +21,7 @@ namespace Reader.Models
 		public async Task SaveAsync(T data)
 		{
 			await using FileStream stream = File.Create(_path);
-			var options = new JsonSerializerOptions { WriteIndented = true };
+			var options = new JsonSerializerOptions { WriteIndented = true, IncludeFields = true, Encoder = JavaScriptEncoder.Create(new TextEncoderSettings(UnicodeRanges.All)) };
 			await JsonSerializer.SerializeAsync(stream, data, options);
 		}
 
