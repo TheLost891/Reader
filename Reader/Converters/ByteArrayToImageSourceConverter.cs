@@ -11,15 +11,15 @@ namespace Reader.Converters
     {
 		public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
 		{
-			ImageSource source = ImageSource.FromResource("dotnet_bot.png");
 			if (value is not null)
 			{
 				byte[] imgBytes = (byte[])value;
 				MemoryStream ms = new MemoryStream(imgBytes);
-				source = ImageSource.FromStream(() => ms);
+				ImageSource source = ImageSource.FromStream(() => ms);
+				return source;
 			}
 
-			return source;
+			return null;
 		}
 
 		public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
