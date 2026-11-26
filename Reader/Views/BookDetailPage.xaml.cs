@@ -1,10 +1,17 @@
+
+using Reader.ViewModels;
+
 namespace Reader.Views;
 
-public partial class BookDetailPage : ContentPage
+public partial class BookDetailPage : ContentPage, IQueryAttributable
 {
 	public BookDetailPage()
 	{
-		BindingContext = App.MainViewModel?.SelectedBook;
-		InitializeComponent();
+		InitializeComponent();		
+	}
+
+	public void ApplyQueryAttributes(IDictionary<string, object> query)
+	{
+		BindingContext = query["Book"] as BookViewModel;
 	}
 }

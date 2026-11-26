@@ -20,7 +20,7 @@ namespace Reader.ViewModels
 
 		public void RefreshBooks(IEnumerable<Book> newBooks)
 		{
-			Books.Clear();
+			Books.Clear();			
 			foreach (Book b in newBooks)
 			{
 				Books.Add(new BookViewModel(b));
