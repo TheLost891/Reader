@@ -13,10 +13,10 @@ namespace Reader.Models
 
 		private Library()
 		{
-			//логика чтения списка книг из файла json
+
 		}
 
-		public static Library GetInstance()
+		static public Library GetInstance()
 		{
 			if (_instance is null)
 			{
@@ -26,15 +26,7 @@ namespace Reader.Models
 			return _instance;
 		}
 
-		/*async public Task Init()
-		{
-			foreach (var book in _bookList)
-			{
-				await (Fb2Book)book.InitAsync();
-			}
-		}*/
-
-		async public Task AddBookAsync(string path)
+		async public Task AddBook(string path)
 		{
 			if (File.Exists(path))
 			{
@@ -53,23 +45,6 @@ namespace Reader.Models
 			{
 				throw new FileNotFoundException(path);
 			}
-		}
-
-		public IEnumerable<Book> Books
-		{
-			get => _bookList;
-			set => _bookList = value.ToList();
-		}
-
-		public void GetFiles()
-		{
-
-		}
-
-		//тут можно сохранение добавить, наверное (или стоит в функции жизненного цикла приложения добавить?)
-		~Library()
-		{
-
 		}
 	}
 }

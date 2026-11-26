@@ -30,61 +30,34 @@
             <CollectionView.ItemTemplate>
                 <DataTemplate>
                     <Grid Padding="8"
-                          ColumnDefinitions="Auto,*,Auto"
-                          ColumnSpacing="20"
+                          ColumnDefinitions="Auto,*"
+                          ColumnSpacing="12"
                           x:DataType="vm:BookViewModel">
 
                         <!-- Картинка слева -->
                         <Border Grid.Column="0"
-                                WidthRequest="180"
-                                HeightRequest="256"
-                                StrokeThickness="0">
+                                WidthRequest="64"
+                                HeightRequest="64"
+                                StrokeThickness="0"
+                                BackgroundColor="#EEEEEE">
                             <Border.StrokeShape>
-                                <RoundRectangle CornerRadius="2"/>
+                                <RoundRectangle CornerRadius="6"/>
                             </Border.StrokeShape>
                             <Image Source="{Binding Cover, Converter={StaticResource ByteArrayToImageSourceConverter}, Mode=OneWay}"
                                    x:DataType="vm:BookViewModel"
-                                   Aspect="AspectFit"/>
+                                   Aspect="AspectFill"/>
                         </Border>
-
-
-                        <ImageButton Style="{StaticResource InfoButton}"
-                                     Command="{Binding OpenDetailsPage}"
-                                     HorizontalOptions="End" 
-                                     HeightRequest="44"
-                                     WidthRequest="44"
-                                     Grid.Column="2"
-                                     VerticalOptions="Start"
-                                     Margin="10, 0"/>
 
                         <!-- Название и тип файла в столбик -->
                         <VerticalStackLayout Grid.Column="1"
-                                             Spacing="10"
+                                             Spacing="4"
                                              VerticalOptions="Center">
                             <Label Text="{Binding Title}"                                   
-                                   FontSize="20"
+                                   FontSize="16"
                                    FontAttributes="Bold"
                                    LineBreakMode="TailTruncation"/>
-                            <Label Text="{Binding Authors}"
-                                   FontSize="18"
-                                   LineBreakMode="TailTruncation"/>
-
-                            <HorizontalStackLayout Spacing="5"
-                                                   HorizontalOptions="Start">
-                                <Label Text="{Binding Added}"
-                                   FontSize="16"
-                                   LineBreakMode="TailTruncation"/>
-                                <Label Text="Finished"
-                                   FontSize="16"
-                                   LineBreakMode="TailTruncation"/>
-                                <CheckBox IsChecked="{Binding IsFinished}" />
-                                <Label Text="{Binding Rating}"
-                                   FontSize="16"
-                                   LineBreakMode="TailTruncation"/>
-                            </HorizontalStackLayout>
-                            
                             <Label Text="{Binding Path}"
-                                   FontSize="Micro"
+                                   FontSize="12"
                                    TextColor="Gray"/>
                         </VerticalStackLayout>
                     </Grid>

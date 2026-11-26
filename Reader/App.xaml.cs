@@ -19,7 +19,7 @@ namespace Reader
 
 			window.Created += async (s, e) =>
 			{
-				JsonSaveManager<IEnumerable<Book>> loader = new("library.json");
+				JsonSaveManager<IEnumerable<Fb2Book>> loader = new("library.json");
 				await loader.LoadAsync().ContinueWith(async loadedBooks =>
 				{
 					Library library = Library.GetInstance();
@@ -38,8 +38,8 @@ namespace Reader
 			/*window.Created += async (s, e) =>
 			{
 				await Library.GetInstance().AddBookAsync(@"C:\Users\Ilya\Downloads\sholox.fb2");
-			};*/
-
+			};
+*/
 			window.Activated += (s, e) =>
 			{
 				MainViewModel?.RefreshBooks(Library.GetInstance().Books);

@@ -7,8 +7,6 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Xml;
-using System.Text.Json.Serialization;
-using Fb2.Document.Models.Base;
 
 
 namespace Reader.Models
@@ -18,7 +16,7 @@ namespace Reader.Models
 		private Fb2Document _file = new();
 
 		async public override Task InitAsync()
-		{			
+		{
 			try
 			{
 				using (FileStream stream = new FileStream(_path, new FileStreamOptions { Mode = FileMode.Open, Options = FileOptions.Asynchronous }))
@@ -94,21 +92,14 @@ namespace Reader.Models
 				if (annotationNode is not null)
 				{
 					var paragraphs = annotationNode.GetDescendants<Paragraph>();
-					StringBuilder annotation = new();
-					foreach (var p in paragraphs)
-					{
-						annotation.AppendLine("\t" + string.Join(" ", p.Content.Select(e => (e as Fb2Element)?.Content)));
-					}
-					return annotation.ToString();
-				}	
+				}
 				return null;
 			}
 		}
 
 		public override string GetChapters()
 		{
-			BookBody body = _file.Bodies[0];
-			return body.ToString();
+			throw new NotImplementedException();
 		}
 	}
 }

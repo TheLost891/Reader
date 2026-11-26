@@ -2,17 +2,15 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
 namespace Reader.Models
-{	
-	[JsonDerivedType(typeof(Fb2Book), "fb2")]
+{
 	abstract public class Book(string path)
 	{
 		protected string _path = path;
 		protected bool _isFinished = false;
-		protected int _rating = 0;
+		protected int? _rating;
 		protected DateTime _added = DateTime.Now;
 		protected DateTime? _lastOpened;
 
@@ -21,10 +19,12 @@ namespace Reader.Models
 			get;
 		}
 
-		abstract public IEnumerable<string> Authors
+		abstract public string? Authors
 		{
 			get;
 		}
+
+		public abstract byte[]? GetCoverInBytes();
 
 		abstract public string? Annotation
 		{
@@ -42,14 +42,17 @@ namespace Reader.Models
 			get => _added;
 		}
 
-		public int Rating
+		public int? Rating
 		{
 			get => _rating;
 			set
 			{
-				if (value > 10 || value < 0)
+				if (value is not null)
 				{
-					throw new Exception("Incorrect value for rating: enter number from 0 to 10");
+					if (value > 10 || value < 0)
+					{
+						throw new Exception("Incorrect value for rating: enter number from 0 to 10");
+					}
 				}
 
 				_rating = value;
@@ -68,11 +71,5 @@ namespace Reader.Models
 		}
 
 		abstract public string GetChapters();
-		abstract public byte[]? GetCoverInBytes();
-
-		virtual async public Task InitAsync()
-		{
-			return;
-		}
 	}
 }

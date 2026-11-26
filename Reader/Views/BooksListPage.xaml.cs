@@ -8,15 +8,15 @@
         }
 
 
-		/*private async void CollectionView_SelectionChanged(object sender, SelectionChangedEventArgs e)
+		private async void CollectionView_SelectionChanged(object sender, SelectionChangedEventArgs e)
 		{
 			if (e.CurrentSelection.Count == 0)
 				return;
 
-			await Navigation.PushAsync(new Views.BookDetailPage());			
+			await Navigation.PushAsync(new Views.BookDetailPage());
 
 			((CollectionView)sender).SelectedItem = null;
-		}*/
+		}
     }
 
 }
