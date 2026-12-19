@@ -11,11 +11,11 @@ namespace Reader.ViewModels
 {
     public partial class BookViewModel : ObservableObject
     {
-		private readonly Models.Book book;
+		private Models.Book _book;
 
 		public BookViewModel(Models.Book b)
 		{
-			book = b;
+			_book = b;
 			OpenDetailsPage = new Command(
 				execute: async () =>
 				{
@@ -33,50 +33,52 @@ namespace Reader.ViewModels
 
 		public string Path
 		{
-			get => book.Path;
+			get => _book.Path;
 		}
 
 		public bool IsFinished
 		{
-			get => book.IsFinished;
-			set => SetProperty(book.IsFinished, value, book, (b, v) => b.IsFinished = v);
+			get => _book.IsFinished;
+			set => SetProperty(_book.IsFinished, value, _book, (b, v) => b.IsFinished = v);
 		}
 
 		public string Rating
 		{
-			get => book.Rating != 0 ? $"{book.Rating}/10" : "";
-			set => SetProperty<Models.Book, int>(book.Rating, int.Parse(value), book, (b, r) => b.Rating = r);
+			get => _book.Rating != 0 ? $"{_book.Rating}/10" : "";
+			set => SetProperty<Models.Book, int>(_book.Rating, int.Parse(value), _book, (b, r) => b.Rating = r);
 		}
 
 		public string Added
 		{
-			get => book.Added.ToString();
+			get => _book.Added.ToString();
 		}
 
 		public string LastOpened
 		{
-			get => book.LastOpened is not null ? book.LastOpened.ToString()! : "";
+			get => _book.LastOpened is not null ? _book.LastOpened.ToString()! : "";
 		}
 
 		public string Title
 		{
-			get => book.Title is not null ? book.Title : "";
+			get => _book.Title is not null ? _book.Title : "";
 		}
 
 		public string Authors
 		{
-			get => string.Join(", ", book.Authors);
+			get => string.Join(", ", _book.Authors);
 		}
 
 		public string Annotation
 		{
-			get => book.Annotation is not null ? book.Annotation : "";
+			get => _book.Annotation is not null ? _book.Annotation : "";
 		}
 
 		public byte[]? Cover
 		{
-			get => book.GetCoverInBytes();
+			get => _book.GetCoverInBytes();
 		}
+
+		public Models.Book BookSource => _book;
 
 		public ICommand OpenDetailsPage { private set; get; }
 	}
