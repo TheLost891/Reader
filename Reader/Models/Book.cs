@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Reader.ViewModels;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -67,7 +68,7 @@ namespace Reader.Models
 			get => _path;
 		}
 
-		abstract public string GetChapters();
+		abstract public IEnumerable<Chapter> GetChapters();
 		abstract public byte[]? GetCoverInBytes();
 
 		virtual async public Task InitAsync()

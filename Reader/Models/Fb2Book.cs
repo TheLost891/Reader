@@ -9,12 +9,14 @@ using System.Threading.Tasks;
 using System.Xml;
 using System.Text.Json.Serialization;
 using Fb2.Document.Models.Base;
+using Reader.ViewModels;
 
 
 namespace Reader.Models
 {
 	class Fb2Book(string path) : Book(path)
 	{
+		//сохранение файла в json
 		private Fb2Document _file = new();
 
 		async public override Task InitAsync()
@@ -40,8 +42,14 @@ namespace Reader.Models
 					}
 				}
 				throw new Exception("No fb2 file in archive");
-			}
+			}			
 		}
+
+	/*	public string File
+		{
+			get => _file.ToXmlString() ?? "";
+			set => _file.Load(value);
+		}*/
 
 		public override string? Title
 		{
@@ -105,10 +113,84 @@ namespace Reader.Models
 			}
 		}
 
-		public override string GetChapters()
+		public override IEnumerable<Chapter> GetChapters()
 		{
-			BookBody body = _file.Bodies[0];
-			return body.ToString();
+			//работает, но переделать, чтобы красиво можно было оформить заголовки и т.д.
+			//меняем. возвращаем FormattedString со списком Span'ов с указанием fontattributes и ClassId. потом в ViewModel пройдёмся по Span'ам и укажем стили в зависимости от ClassId
+
+			List<Chapter> content = new();
+			var sections = _file.Bodies[0].GetDescendants<BodySection>();
+			foreach (var s in sections)
+			{
+				Chapter currCh = new();
+				foreach (var e in s.Content)
+				{
+					if (e is Fb2.Document.Models.Title)
+					{
+						currCh.TitleSpans = ConvertNode(e);
+					}
+					else if (e is Epigraph)
+					{
+						currCh.EpigraphSpans = ConvertNode(e);
+					}
+					else
+					{
+						currCh.AddText(ConvertNode(e));
+					}
+				}
+				content.Add(currCh);
+			}
+
+			return content;
+		}
+		//text-author из эпиграфа как-то выделить
+		private List<Span> ConvertNode(Fb2Node node)
+		{
+			List<Span> sp = new();
+			switch (node)
+			{
+				case Fb2.Document.Models.Title:
+					foreach (var el in (node as Title).Content)
+					{
+						sp.AddRange(ConvertNode(el));
+					}
+					break;
+				case Epigraph:
+					foreach (var el in (node as Epigraph).Content)
+					{
+						sp.AddRange(ConvertNode(el));
+					}
+					break;
+				case TextAuthor:
+					sp.Add(new Span { Text = "\n" });
+					sp.Add(new Span { Text = (node as TextAuthor).ToString() });
+					break;
+				case Paragraph:
+					sp.Add(new Span { Text = "\n" });
+					foreach (var el in (node as Paragraph).Content)
+					{
+						sp.AddRange(ConvertNode(el));
+					}
+					break;
+				case TextItem:
+					sp.Add(new Span { Text = (node as TextItem).Content });
+					break;
+				case Strong:
+					sp.Add(new Span { Text = (node as Strong).ToString(), FontAttributes = FontAttributes.Bold });
+					break;
+				case Emphasis:
+					sp.Add(new Span { Text = (node as Emphasis).ToString(), FontAttributes = FontAttributes.Italic });
+					break;
+				case SubTitle:
+					sp.Add(new Span { Text = "\n" });
+					foreach (var el in (node as SubTitle).Content)
+					{
+						sp.AddRange(ConvertNode(el));						
+					}
+					break;
+			}
+			
+			return sp;
 		}
 	}
 }
