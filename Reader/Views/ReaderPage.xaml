@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Reader.ViewModels"
+             xmlns:cvt="clr-namespace:Reader.Converters"
+             x:Class="Reader.Views.ReaderPage"
+             Title="{Binding Title}"
+             x:DataType="vm:ReaderViewModel">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <cvt:FormattedStringToVisibilityConverter x:Key="FormattedStringToVisibilityConverter"/>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Добавить" ></ToolbarItem>
+        <ToolbarItem Text="Сохранить" ></ToolbarItem>
+    </ContentPage.ToolbarItems>
+
+    <Grid Padding="30"
+          RowDefinitions="*, Auto">
+        <CollectionView ItemsSource="{Binding Chapters}"
+                        Grid.Row="0">
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <VerticalStackLayout x:DataType="vm:Chapter"
+                                             Spacing="18"
+                                             Padding="24,16,24,32">
+                        <Label FormattedText="{Binding Title}" 
+                                   FontSize="Header"
+                                   HorizontalTextAlignment="Center"/>
+                        <Label FormattedText="{Binding Epigraph}"
+                                   IsVisible="{Binding Epigraph, Converter={StaticResource FormattedStringToVisibilityConverter}}"
+                                   FontSize="Body"
+                                   HorizontalTextAlignment="End"/>
+                        <Label FormattedText="{Binding Text}"  
+                                   FontSize="Body"
+                                   IsVisible="{Binding Text, Converter={StaticResource FormattedStringToVisibilityConverter}}"
+                                   HorizontalTextAlignment="Justify"
+                                   LineHeight="1.6"/>
+                    </VerticalStackLayout>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <ProgressBar Grid.Row="1"
+                             x:Name="ReadingProgressBar"
+                             Progress="0.15"
+                             VerticalOptions="Center"
+                             HeightRequest="4"/>
+
+        <Label Grid.Row="1"
+                       x:Name="ProgressLabel"
+                       Text="15%"
+                       FontSize="13"
+                       TextColor="#7A7A7A"
+                       Margin="12,0,0,0"
+                       VerticalOptions="Center"/>
+    </Grid>
+
+</ContentPage>
