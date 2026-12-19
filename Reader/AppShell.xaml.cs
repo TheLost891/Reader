@@ -10,6 +10,7 @@ namespace Reader
 
 			//Регистрация маршрутов
 			Routing.RegisterRoute("bookdetails", typeof(BookDetailPage));
-        }
+			Routing.RegisterRoute("reader", typeof(ReaderPage));
+		}
     }
 }
