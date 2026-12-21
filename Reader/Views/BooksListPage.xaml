@@ -6,7 +6,7 @@
              xmlns:local="clr-namespace:Reader"
              x:Class="Reader.Views.BooksListPage"
              x:DataType="vm:LibraryViewModel"
-             Title="All Books"
+             Title="Все книги"
              BindingContext="{x:Static local:App.MainViewModel}">
 
     <ContentPage.Resources>
@@ -15,9 +15,21 @@
         </ResourceDictionary>
     </ContentPage.Resources>
 
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Command="{Binding OpenBookPicker}"
+                     Style="{StaticResource Icon}">
+            <ToolbarItem.IconImageSource>
+                <FontImageSource FontFamily="MaterialIconsRound-Regular"
+                                 Glyph="&#xe145;"
+                                 Size="44" />
+            </ToolbarItem.IconImageSource>
+        </ToolbarItem>
+    </ContentPage.ToolbarItems>
+
     <Grid Padding="10">
         <CollectionView x:Name="BooksCollectionView"
-                        SelectedItem="{Binding SelectedBook, Mode=OneWayToSource}"
+                        SelectedItem="{Binding SelectedBook, Mode=TwoWay}"
+                        SelectionChangedCommand="{Binding OpenReaderPage}"
                         SelectionMode="Single"
                         ItemsSource="{Binding Books}">
 
@@ -47,40 +59,51 @@
                                    Aspect="AspectFit"/>
                         </Border>
 
-
-                        <ImageButton Style="{StaticResource InfoButton}"
+                        <!-- стили для кнопки и toolbaritem могут не работать. глянуть как убрать подсветку у кнопки -->
+                        <ImageButton Style="{StaticResource IconButton}"
                                      Command="{Binding OpenDetailsPage}"
-                                     HorizontalOptions="End" 
+                                     HorizontalOptions="End"
                                      HeightRequest="44"
                                      WidthRequest="44"
                                      Grid.Column="2"
                                      VerticalOptions="Start"
-                                     Margin="10, 0"/>
+                                     Margin="10, 0">
+                            <ImageButton.Source>
+                                <FontImageSource FontFamily="MaterialIconsRound-Regular"
+                                                 Size="44"
+                                                 Glyph="&#xe88f;"/>
+                            </ImageButton.Source>
+                        </ImageButton>
 
-                        <!-- Название и тип файла в столбик -->
+                            <!-- Название и тип файла в столбик -->
                         <VerticalStackLayout Grid.Column="1"
                                              Spacing="10"
                                              VerticalOptions="Center">
                             <Label Text="{Binding Title}"                                   
-                                   FontSize="20"
+                                   FontSize="30"
                                    FontAttributes="Bold"
                                    LineBreakMode="TailTruncation"/>
                             <Label Text="{Binding Authors}"
-                                   FontSize="18"
+                                   FontSize="28"
                                    LineBreakMode="TailTruncation"/>
 
                             <HorizontalStackLayout Spacing="5"
                                                    HorizontalOptions="Start">
-                                <Label Text="{Binding Added}"
-                                   FontSize="16"
-                                   LineBreakMode="TailTruncation"/>
-                                <Label Text="Finished"
-                                   FontSize="16"
-                                   LineBreakMode="TailTruncation"/>
-                                <CheckBox IsChecked="{Binding IsFinished}" />
-                                <Label Text="{Binding Rating}"
-                                   FontSize="16"
-                                   LineBreakMode="TailTruncation"/>
+                                <Label Text="Оценка"
+                                       FontSize="20"
+                                       VerticalTextAlignment="Center"/>
+                                <Entry Keyboard="Numeric"
+                                       Text="{Binding Rating}" 
+                                       FontSize="20"/>
+                                <Label Text="/10"
+                                       FontSize="20"
+                                       VerticalTextAlignment="Center"/>
+                                <Label Text="Прочитана"
+                                       FontSize="20"
+                                       VerticalTextAlignment="Center"/>
+                                <CheckBox IsChecked="{Binding IsFinished}"
+                                          HeightRequest="20"
+                                          WidthRequest="20"/>
                             </HorizontalStackLayout>
                             
                             <Label Text="{Binding Path}"
