@@ -16,45 +16,93 @@
           ColumnDefinitions="Auto,*" 
           Margin="10"
           ColumnSpacing="20">
-        
+
         <Border Grid.Column="0"
-        WidthRequest="384"
-        HeightRequest="512"
-        StrokeThickness="0">
+                WidthRequest="384"
+                HeightRequest="512"
+                StrokeThickness="0">
             <Border.StrokeShape>
                 <RoundRectangle CornerRadius="4"/>
             </Border.StrokeShape>
             <Image Source="{Binding Cover, Converter={StaticResource ByteArrayToImageSourceConverter}, Mode=OneWay}"
-           x:DataType="vm:BookViewModel"
-           Aspect="AspectFit"/>
+                   x:DataType="vm:BookViewModel"
+                   Aspect="AspectFit"/>
         </Border>
 
-        <VerticalStackLayout Grid.Column="1"
-                             Spacing="10">
+        <Grid Grid.Column="1"
+              ColumnDefinitions="Auto, *"
+              RowDefinitions="Auto, Auto, Auto, Auto, Auto, Auto, Auto, Auto"
+              ColumnSpacing="10"
+              RowSpacing="20">
             <Label Text="{Binding Title}" 
-                   FontSize="Header"/>
+                   FontSize="Header"
+                   Grid.ColumnSpan="2"
+                   Grid.Row="0"
+                   LineBreakMode="WordWrap"/>
             <Label Text="{Binding Authors}" 
-                   FontSize="Title"/>
+                   FontSize="Title"
+                   Grid.ColumnSpan="2"
+                   Grid.Row="1"
+                   LineBreakMode="WordWrap"/>
             <Label Text="{Binding Annotation}" 
-                   FontSize="Medium"/>
-            
-            <HorizontalStackLayout HorizontalOptions="Start"
-                                   Spacing="4">
-                <Label Text="{Binding Rating}" 
-                       FontSize="Small"/>
-                <CheckBox IsChecked="{Binding IsFinished}" />
+                   FontSize="Medium"
+                   Grid.ColumnSpan="2"
+                   Grid.Row="2"
+                   LineBreakMode="WordWrap"/>
+
+            <HorizontalStackLayout Spacing="10"
+                                   Grid.Column="2"
+                                   Grid.Row="3"
+                                   HorizontalOptions="Start">
+                <Label Text="Оценка"
+                       FontSize="20"
+                       VerticalTextAlignment="Center"/>
+                <Entry Keyboard="Numeric"
+                       Text="{Binding Rating}" 
+                       FontSize="20"/>
+                <Label Text="/10"
+                       FontSize="20"
+                       VerticalTextAlignment="Center"/>
+                <Label Text="Прочитана"
+                       FontSize="20"
+                       VerticalTextAlignment="Center"/>
+                <CheckBox IsChecked="{Binding IsFinished}"
+                          HeightRequest="20"
+                          WidthRequest="20"/>
             </HorizontalStackLayout>
 
-            <HorizontalStackLayout HorizontalOptions="Start"
-                                   Spacing="4">
-                <Label Text="{Binding LastOpened}" 
-                       FontSize="Small"/>
-                <Label Text="{Binding Added}" 
-                       FontSize="Small"/>
-            </HorizontalStackLayout>
+            <Label Text="Последнее открытие" 
+                   FontSize="Small"
+                   Grid.Column="0"
+                   Grid.Row="4"
+                   LineBreakMode="WordWrap"/>
+            <Label Text="{Binding LastOpened}" 
+                   FontSize="Small"
+                   Grid.Column="1"
+                   Grid.Row="4"/>
+            <Label Text="Дата добавления" 
+                   FontSize="Small"
+                   Grid.Column="0"
+                   Grid.Row="5"
+                   LineBreakMode="WordWrap"/>
+            <Label Text="{Binding Added}" 
+                   FontSize="Small"
+                   Grid.Column="1"
+                   Grid.Row="5"/>
 
+            <Label Text="Путь к файлу" 
+                   FontSize="Small"
+                   Grid.Column="0"
+                   Grid.Row="6"
+                   LineBreakMode="WordWrap"/>
             <Label Text="{Binding Path}" 
-                   FontSize="Small"/>
-        </VerticalStackLayout>
+                   FontSize="Small"
+                   Grid.Column="1"
+                   Grid.Row="6"/>
+            <Button Text="Удалить из списка"
+                    Command="{Binding DeleteBook}"
+                    Grid.Row="7"
+                    Grid.Column="0"/>
+        </Grid>
     </Grid>
 </ContentPage>
