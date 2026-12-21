@@ -6,14 +6,14 @@ using System.Threading.Tasks;
 
 namespace Reader.Models
 {
-    class Library
+    public class Library
     {
 		static private Library? _instance = null;
 		private List<Book> _bookList = [];
 
 		private Library()
 		{
-			//логика чтения списка книг из файла json
+			
 		}
 
 		public static Library GetInstance()
@@ -26,13 +26,10 @@ namespace Reader.Models
 			return _instance;
 		}
 
-		/*async public Task Init()
+		public void DeleteBook(Book b)
 		{
-			foreach (var book in _bookList)
-			{
-				await (Fb2Book)book.InitAsync();
-			}
-		}*/
+			_bookList.Remove(b);
+		}
 
 		async public Task AddBookAsync(string path)
 		{
@@ -67,9 +64,9 @@ namespace Reader.Models
 		}
 
 		//тут можно сохранение добавить, наверное (или стоит в функции жизненного цикла приложения добавить?)
-		~Library()
+/*		~Library()
 		{
 
-		}
+		}*/
 	}
 }
