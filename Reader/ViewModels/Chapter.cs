@@ -9,41 +9,41 @@ using static System.Net.Mime.MediaTypeNames;
 
 namespace Reader.ViewModels
 {
-	public class Chapter : ObservableObject
+	public class Chapter : List<FormattedString>
 	{
 		private FormattedString _title;
-		private FormattedString _epigraph;
-		private FormattedString _text;
+		//private FormattedString _epigraph;
+		//private List<FormattedString> _text;
 
 		public Chapter()
 		{
 			_title = new();
-			_text = new();
-			_epigraph = new();
+			//_text = new();
+			//_epigraph = new();
 		}
 
-		public Chapter(FormattedString title, FormattedString text, FormattedString epigraph)
+		public Chapter(FormattedString title, IEnumerable<FormattedString> text/*, FormattedString epigraph*/) : base(text)
 		{
 			_title = title;
-			_epigraph = epigraph;
-			_text = text;			
+			//_epigraph = epigraph;
+			//_text = text.ToList();
 		}
 
-		public Chapter(IEnumerable<Span> title, IEnumerable<Span> text, IEnumerable<Span> epigraph) : this()
-		{
-			foreach (var el in title)
-			{
-				_title.Spans.Add(el);
-			}
-			foreach (var el in text)
-			{
-				_text.Spans.Add(el);
-			}
-			foreach (var el in epigraph)
-			{
-				_epigraph.Spans.Add(el);
-			}
-		}
+		//public Chapter(IEnumerable<Span> title, IEnumerable<Span> text, IEnumerable<Span> epigraph) : this()
+		//{
+		//	foreach (var el in title)
+		//	{
+		//		_title.Spans.Add(el);
+		//	}
+		//	foreach (var el in text)
+		//	{
+		//		_text.Spans.Add(el);
+		//	}
+		//	foreach (var el in epigraph)
+		//	{
+		//		_epigraph.Spans.Add(el);
+		//	}
+		//}
 
 		public IEnumerable<Span> TitleSpans
 		{
@@ -62,40 +62,43 @@ namespace Reader.ViewModels
 			get => _title;
 		}
 
-		public IEnumerable<Span> TextSpans
-		{
-			set
-			{
-				_text.Spans.Clear();
-				foreach (var e in value)
-				{
-					_text.Spans.Add(e);
-				}
-			}
-		}
+		//public IEnumerable<Span> TextSpans
+		//{
+		//	set
+		//	{
+		//		_text.Spans.Clear();
+		//		foreach (var e in value)
+		//		{
+		//			_text.Spans.Add(e);
+		//		}
+		//	}
+		//}
 
-		public FormattedString Text => _text;
+		//public IEnumerable<FormattedString> Text => _text;
 
-		public void AddText(IEnumerable<Span> spans)
+		public void AddText(IEnumerable<Span> spans, string classId)
 		{
+			var paragraph = new FormattedString();
 			foreach (var e in spans)
 			{
-				_text.Spans.Add(e);
+				paragraph.Spans.Add(e);
 			}
+			paragraph.ClassId = classId;
+			this.Add(paragraph);
 		}
 		
-		public IEnumerable<Span> EpigraphSpans
-		{
-			set
-			{
-				_epigraph.Spans.Clear();
-				foreach (var e in value)
-				{
-					_epigraph.Spans.Add(e);
-				}
-			}
-		}
+		//public IEnumerable<Span> EpigraphSpans
+		//{
+		//	set
+		//	{
+		//		_epigraph.Spans.Clear();
+		//		foreach (var e in value)
+		//		{
+		//			_epigraph.Spans.Add(e);
+		//		}
+		//	}
+		//}
 
-		public FormattedString Epigraph => _epigraph;
+		//public FormattedString Epigraph => _epigraph;
 	}
 }
