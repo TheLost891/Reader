@@ -16,6 +16,7 @@ namespace Reader
         protected override Window CreateWindow(IActivationState? activationState)
         {
             var window = new Window(new AppShell());
+			MainViewModel = new();
 
 			window.Created += async (s, e) =>
 			{
@@ -25,14 +26,17 @@ namespace Reader
 					Library library = Library.GetInstance();
 					if (loadedBooks.Result is not null)
 						library.Books = loadedBooks.Result;
-					
-					foreach (Book book in library.Books)
-					{
-						await book.InitAsync();
-					}
-
-					MainViewModel?.RefreshBooks(library.Books);
 				});
+
+				List<Task> initTasks = new();
+				foreach (Book book in Library.GetInstance().Books)
+				{
+					initTasks.Add(book.InitAsync());
+					//Debug.WriteLine(book.Path);
+				}
+
+				await Task.WhenAll(initTasks);
+				MainViewModel?.RefreshBooks(Library.GetInstance().Books);
 			};
 
 			/*window.Created += async (s, e) =>
@@ -42,7 +46,7 @@ namespace Reader
 
 			window.Activated += (s, e) =>
 			{
-				MainViewModel?.RefreshBooks(Library.GetInstance().Books);
+				
 			};
 
 			window.Destroying += async (s, e) =>
@@ -50,8 +54,6 @@ namespace Reader
 				JsonSaveManager<IEnumerable<Book>> saver = new("library.json");
 				await saver.SaveAsync(Library.GetInstance().Books);
 			};
-
-			MainViewModel = new();
 
 			return window;
         }
