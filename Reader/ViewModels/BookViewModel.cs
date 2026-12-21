@@ -6,6 +6,8 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Reader.Models;
 
 namespace Reader.ViewModels
 {
@@ -16,7 +18,7 @@ namespace Reader.ViewModels
 		public BookViewModel(Models.Book b)
 		{
 			_book = b;
-			OpenDetailsPage = new Command(
+			OpenDetailsPage = new AsyncRelayCommand(
 				execute: async () =>
 				{
 					var navigationParameter = new ShellNavigationQueryParameters
@@ -28,6 +30,14 @@ namespace Reader.ViewModels
 				canExecute: () =>
 				{
 					return true;
+				});
+			DeleteBook = new Command(
+				execute: () =>
+				{
+					var lib = Library.GetInstance();
+					lib.DeleteBook(_book);
+					App.MainViewModel?.RefreshBooks(lib.Books);
+					Shell.Current.SendBackButtonPressed();
 				});
 		}
 
@@ -44,8 +54,18 @@ namespace Reader.ViewModels
 
 		public string Rating
 		{
-			get => _book.Rating != 0 ? $"{_book.Rating}/10" : "";
-			set => SetProperty<Models.Book, int>(_book.Rating, int.Parse(value), _book, (b, r) => b.Rating = r);
+			get => _book.Rating != 0 ? _book.Rating.ToString() : "";
+			set
+			{
+				try
+				{
+					SetProperty<Models.Book, int>(_book.Rating, int.Parse(value), _book, (b, r) => b.Rating = r);
+				}
+				catch(Exception e)
+				{
+
+				}
+			}
 		}
 
 		public string Added
@@ -80,6 +100,7 @@ namespace Reader.ViewModels
 
 		public Models.Book BookSource => _book;
 
-		public ICommand OpenDetailsPage { private set; get; }
+		public IAsyncRelayCommand OpenDetailsPage { private set; get; }
+		public ICommand DeleteBook { private set; get; }
 	}
 }
