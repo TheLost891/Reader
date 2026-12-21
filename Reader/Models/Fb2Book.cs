@@ -116,7 +116,7 @@ namespace Reader.Models
 		public override IEnumerable<Chapter> GetChapters()
 		{
 			//работает, но переделать, чтобы красиво можно было оформить заголовки и т.д.
-			//меняем. возвращаем FormattedString со списком Span'ов с указанием fontattributes и ClassId. потом в ViewModel пройдёмся по Span'ам и укажем стили в зависимости от ClassId
+			//убрал \n из параграфов (из-за label теперь не нужно), и теперь если в заголовке 2 параграфа, то они слипаются. надо что-то делать
 
 			List<Chapter> content = new();
 			var sections = _file.Bodies[0].GetDescendants<BodySection>();
@@ -131,11 +131,15 @@ namespace Reader.Models
 					}
 					else if (e is Epigraph)
 					{
-						currCh.EpigraphSpans = ConvertNode(e);
+						currCh.AddText(ConvertNode(e), "EndAlign");
+					}
+					else if (e is SubTitle)
+					{
+						currCh.AddText(ConvertNode(e), "CenterAlign");
 					}
 					else
 					{
-						currCh.AddText(ConvertNode(e));
+						currCh.AddText(ConvertNode(e), "JustifyAlign");
 					}
 				}
 				content.Add(currCh);
@@ -143,7 +147,7 @@ namespace Reader.Models
 
 			return content;
 		}
-		//text-author из эпиграфа как-то выделить
+		
 		private List<Span> ConvertNode(Fb2Node node)
 		{
 			List<Span> sp = new();
@@ -152,6 +156,10 @@ namespace Reader.Models
 				case Fb2.Document.Models.Title:
 					foreach (var el in (node as Title).Content)
 					{
+						if (el is Paragraph && sp.Count != 0)
+						{
+							sp.Add(new Span { Text = "\n" });
+						}
 						sp.AddRange(ConvertNode(el));
 					}
 					break;
@@ -166,14 +174,15 @@ namespace Reader.Models
 					sp.Add(new Span { Text = (node as TextAuthor).ToString() });
 					break;
 				case Paragraph:
-					sp.Add(new Span { Text = "\n" });
 					foreach (var el in (node as Paragraph).Content)
 					{
 						sp.AddRange(ConvertNode(el));
 					}
+					//sp.Add(new Span { Text = "\n" });
 					break;
 				case TextItem:
 					sp.Add(new Span { Text = (node as TextItem).Content });
+					//sp.First().GestureRecognizers.Add(new LongPressGestureRecognizer())
 					break;
 				case Strong:
 					sp.Add(new Span { Text = (node as Strong).ToString(), FontAttributes = FontAttributes.Bold });
