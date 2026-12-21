@@ -14,50 +14,103 @@
     </ContentPage.Resources>
 
     <ContentPage.ToolbarItems>
-        <ToolbarItem Text="Добавить" ></ToolbarItem>
-        <ToolbarItem Text="Сохранить" ></ToolbarItem>
+        <ToolbarItem Command="{Binding OpenDetailsPage}"
+              Style="{StaticResource Icon}">
+            <ToolbarItem.IconImageSource>
+                <FontImageSource FontFamily="MaterialIconsRound-Regular"
+                                 Glyph="&#xe88f;"
+                                 Size="44" />
+            </ToolbarItem.IconImageSource>
+        </ToolbarItem>
     </ContentPage.ToolbarItems>
 
-    <Grid Padding="30"
-          RowDefinitions="*, Auto">
+    <Grid RowDefinitions="*, Auto"
+          Margin="30, 0, 30, 30">
         <CollectionView ItemsSource="{Binding Chapters}"
-                        Grid.Row="0">
+                        Grid.Row="0"
+                        RemainingItemsThreshold="75"
+                        RemainingItemsThresholdReachedCommand="{Binding OnRemainingItemsThresholdReached}"
+                        ItemsUpdatingScrollMode="KeepScrollOffset"
+                        x:Name="ChaptersCollection"
+                        Scrolled="ChaptersCollection_Scrolled"
+                        IsGrouped="True">
+
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical"/>
+            </CollectionView.ItemsLayout>
+
+            <CollectionView.GroupHeaderTemplate>
+                <DataTemplate x:DataType="vm:Chapter">
+                    <Label FormattedText="{Binding Title}" 
+                           IsVisible="{Binding Title, Converter={StaticResource FormattedStringToVisibilityConverter}}"
+                           HorizontalTextAlignment="Center"
+                           MaximumHeightRequest="60"
+                           Style="{StaticResource BookText}"/>
+                </DataTemplate>
+            </CollectionView.GroupHeaderTemplate>
 
             <CollectionView.ItemTemplate>
-                <DataTemplate>
-                    <VerticalStackLayout x:DataType="vm:Chapter"
-                                             Spacing="18"
-                                             Padding="24,16,24,32">
+                <DataTemplate x:DataType="FormattedString">
+                    <!--<Grid Padding="24,16,24,32"
+                          RowDefinitions="Auto, Auto, *">
+                        
                         <Label FormattedText="{Binding Title}" 
-                                   FontSize="Header"
-                                   HorizontalTextAlignment="Center"/>
+                               FontSize="Header"
+                               HorizontalTextAlignment="Center"
+                               Grid.Row="0"/> 
                         <Label FormattedText="{Binding Epigraph}"
-                                   IsVisible="{Binding Epigraph, Converter={StaticResource FormattedStringToVisibilityConverter}}"
-                                   FontSize="Body"
-                                   HorizontalTextAlignment="End"/>
-                        <Label FormattedText="{Binding Text}"  
-                                   FontSize="Body"
-                                   IsVisible="{Binding Text, Converter={StaticResource FormattedStringToVisibilityConverter}}"
-                                   HorizontalTextAlignment="Justify"
-                                   LineHeight="1.6"/>
-                    </VerticalStackLayout>
+                               IsVisible="{Binding Epigraph, Converter={StaticResource FormattedStringToVisibilityConverter}}"
+                               FontSize="Body"
+                               HorizontalTextAlignment="End"
+                               Grid.Row="1"/> 
+                       
+                        <CollectionView ItemsSource="{Binding Text}"
+                                        Grid.Row="2"
+                                        x:Name="TextCollection"
+                                        Scrolled="TextCollection_Scrolled">
+
+                            <CollectionView.ItemsLayout>
+                                <LinearItemsLayout Orientation="Vertical" ItemSpacing="0"/>
+                            </CollectionView.ItemsLayout>
+                            
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="FormattedString"> -->
+                    <Label FormattedText="{Binding .}"
+                               Style="{StaticResource BookText}"
+                               ClassId="{Binding ClassId}">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding ClassId}" Value="JustifyAlign">
+                                <Setter Property="HorizontalTextAlignment" Value="Justify"/>
+                            </DataTrigger>
+                            <DataTrigger TargetType="Label" Binding="{Binding ClassId}" Value="EndAlign">
+                                <Setter Property="HorizontalTextAlignment" Value="End"/>
+                            </DataTrigger>
+                            <DataTrigger TargetType="Label" Binding="{Binding ClassId}" Value="CenterAlign">
+                                <Setter Property="HorizontalTextAlignment" Value="Center"/>
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                    <!--     </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                        
+                    </Grid> -->
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>
 
         <ProgressBar Grid.Row="1"
-                             x:Name="ReadingProgressBar"
-                             Progress="0.15"
-                             VerticalOptions="Center"
-                             HeightRequest="4"/>
+                     x:Name="ReadingProgressBar"
+                     VerticalOptions="Center"
+                     HeightRequest="4"/>
 
-        <Label Grid.Row="1"
+        <!--<Label Grid.Row="1"
                        x:Name="ProgressLabel"
                        Text="15%"
                        FontSize="13"
                        TextColor="#7A7A7A"
                        Margin="12,0,0,0"
-                       VerticalOptions="Center"/>
+                       VerticalOptions="Center"/>-->
     </Grid>
 
 </ContentPage>
