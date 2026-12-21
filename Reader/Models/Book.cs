@@ -16,6 +16,7 @@ namespace Reader.Models
 		protected int _rating = 0;
 		protected DateTime _added = DateTime.Now;
 		protected DateTime? _lastOpened;
+		protected Bookmark _progress = new();
 
 		abstract public string? Title
 		{
@@ -41,6 +42,13 @@ namespace Reader.Models
 		public DateTime Added
 		{
 			get => _added;
+			set => _added = value;
+		}
+
+		public int[] Progress
+		{
+			get => _progress.Position;
+			set => _progress.Position = value;
 		}
 
 		public int Rating
